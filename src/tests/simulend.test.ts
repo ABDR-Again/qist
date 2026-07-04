@@ -94,13 +94,13 @@ describe('computeRased', () => {
 
 describe('computeSimulationResult', () => {
   it('assembles a full result for the demo path', () => {
-    const result = computeSimulationResult(demoSelection, 'Ahmed Khan')
+    const result = computeSimulationResult(demoSelection, 'Ohtman saeed')
     expect(result.score).toBeGreaterThanOrEqual(82)
     expect(result.riskLevel).toBe('Moderate-Low')
     expect(result.commitment.label).toBe('Strong')
     expect(result.rased.status).toBe('Clear')
     expect(result.strengths).toHaveLength(3)
     expect(result.improvements).toHaveLength(2)
-    expect(result.summary).toContain('Ahmed')
+    expect(result.summary).toContain('Ohtman')
   })
 })

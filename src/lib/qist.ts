@@ -1,9 +1,7 @@
 import type { Player, QistInput, QistResult } from '../types'
 import { pct } from './format'
+import { playerLabel } from './labels'
 
-/* ------------------------------------------------------------------ */
-/* Constants                                                           */
-/* ------------------------------------------------------------------ */
 export const PLAYERS: Player[] = ['Bank', 'Client', 'Investor']
 
 export const DEFAULT_TRADITIONAL_SPLIT: Record<Player, number> = {
@@ -13,11 +11,8 @@ export const DEFAULT_TRADITIONAL_SPLIT: Record<Player, number> = {
 }
 
 export const DEFAULT_REVIEW_THRESHOLD = 0.12
-
-/** Treasury/base yield the Bank + Investor coalition can earn without a borrower. */
 export const BASE_YIELD = 0.02
 
-/** All 6 arrival orders for 3 players — exact Shapley, no sampling. */
 const PERMUTATIONS: Player[][] = [
   ['Bank', 'Client', 'Investor'],
   ['Bank', 'Investor', 'Client'],
@@ -27,11 +22,6 @@ const PERMUTATIONS: Player[][] = [
   ['Investor', 'Client', 'Bank'],
 ]
 
-/* ------------------------------------------------------------------ */
-/* Value function                                                      */
-/* ------------------------------------------------------------------ */
-
-/** Return pool R: realized return if provided (> 0), otherwise expected return. */
 export function returnPool(input: QistInput): number {
   const rate =
     input.realizedReturnRate && input.realizedReturnRate > 0
@@ -40,16 +30,6 @@ export function returnPool(input: QistInput): number {
   return (input.financingAmount * rate) / 100
 }
 
-/**
- * Characteristic (coalition value) function.
- *
- * - Empty / single-party coalitions create no value: 0
- * - Bank + Investor: capital without a borrower → redeploy at base yield
- * - Bank + Client: bank-funded-only deal, capped by bank capital share,
- *   discounted for losing investor risk absorption
- * - Client + Investor: direct financing without bank intermediation/servicing
- * - Full coalition: the entire return pool R
- */
 export function coalitionValue(coalition: readonly Player[], input: QistInput): number {
   const size = coalition.length
   if (size <= 1) return 0
@@ -71,16 +51,12 @@ export function coalitionValue(coalition: readonly Player[], input: QistInput): 
   return 0
 }
 
-/* ------------------------------------------------------------------ */
-/* Shapley computation                                                 */
-/* ------------------------------------------------------------------ */
 export function computeQist(
   input: QistInput,
   reviewThreshold: number = DEFAULT_REVIEW_THRESHOLD,
 ): QistResult {
   const shapley: Record<Player, number> = { Bank: 0, Client: 0, Investor: 0 }
 
-  // Walk every permutation, adding each player's marginal contribution.
   for (const order of PERMUTATIONS) {
     const coalition: Player[] = []
     let previousValue = 0
@@ -95,7 +71,6 @@ export function computeQist(
 
   const total = PLAYERS.reduce((sum, p) => sum + shapley[p], 0)
 
-  // Normalise into fair shares (guard against a zero-value deal).
   const fairShare: Record<Player, number> = { Bank: 0, Client: 0, Investor: 0 }
   for (const p of PLAYERS) fairShare[p] = total > 0 ? shapley[p] / total : 1 / 3
 
@@ -112,9 +87,9 @@ export function computeQist(
   )
 
   const explanation =
-    `Qist evaluates each party's marginal contribution to value, adjusted for risk, responsibility, and capital at stake. ` +
-    `Across all six arrival orders, the exact Shapley allocation gives Bank ${pct(fairShare.Bank)}, Client ${pct(fairShare.Client)} and Investor ${pct(fairShare.Investor)} of the ${pct(1, 0)} return pool. ` +
-    `The largest gap versus the traditional split sits with the ${mostAffected} at ${pct(maxDeviation)}, which is ${flaggedForReview ? 'above' : 'within'} the ${pct(reviewThreshold, 0)} review threshold${flaggedForReview ? ' — this allocation should be reviewed before final terms are issued.' : ' — the proposed terms are consistent with a fair distribution of value.'}`
+    'يقيم قسط المساهمة الحدية لكل طرف في القيمة، مع مراعاة المخاطر والمسؤولية ورأس المال المعرض. ' +
+    `عبر جميع ترتيبات الانضمام الستة، يمنح توزيع شابلي الدقيق ${playerLabel('Bank')} ${pct(fairShare.Bank)} و${playerLabel('Client')} ${pct(fairShare.Client)} و${playerLabel('Investor')} ${pct(fairShare.Investor)} من مجمع العائد ${pct(1, 0)}. ` +
+    `أكبر فجوة مقارنة بالتقسيم التقليدي لدى ${playerLabel(mostAffected)} بقيمة ${pct(maxDeviation)}، وهي ${flaggedForReview ? 'أعلى من' : 'ضمن'} حد المراجعة ${pct(reviewThreshold, 0)}${flaggedForReview ? '، لذلك يجب مراجعة هذا التوزيع قبل إصدار الشروط النهائية.' : '، لذلك تتسق الشروط المقترحة مع توزيع عادل للقيمة.'}`
 
   return {
     returnPool: returnPool(input),

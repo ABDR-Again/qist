@@ -4,9 +4,9 @@ import Button from '../components/Button'
 import Card from '../components/Card'
 import ProgressBar from '../components/ProgressBar'
 import { pct } from '../lib/format'
+import { EMPLOYEE_NAME, EMPLOYEE_ROLE } from '../lib/labels'
 import { useApp } from '../state'
 
-/* Animated toggle switch */
 function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
@@ -17,7 +17,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
     >
       <span
         className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-card transition-transform duration-300 ${
-          on ? 'translate-x-[22px]' : 'translate-x-0.5'
+          on ? '-translate-x-[22px]' : '-translate-x-0.5'
         }`}
       />
     </button>
@@ -25,24 +25,24 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 }
 
 const ROLES = [
-  { role: 'Relationship Manager', sim: true, qist: true, decide: false, settings: false },
-  { role: 'Credit Officer', sim: true, qist: true, decide: true, settings: false },
-  { role: 'Compliance / Rased', sim: false, qist: true, decide: false, settings: false },
-  { role: 'Administrator', sim: true, qist: true, decide: true, settings: true },
+  { role: 'مدير العلاقات', sim: true, qist: true, decide: false, settings: false },
+  { role: 'مسؤول الائتمان', sim: true, qist: true, decide: true, settings: false },
+  { role: 'الامتثال / راصد', sim: false, qist: true, decide: false, settings: false },
+  { role: 'المسؤول', sim: true, qist: true, decide: true, settings: true },
 ]
 
 const MODEL_WEIGHTS = [
-  { label: 'Awareness Score', value: 40 },
-  { label: 'Repayment Capacity', value: 35 },
-  { label: 'Income Stability', value: 15 },
-  { label: 'Existing Obligations', value: 10 },
+  { label: 'درجة الوعي', value: 40 },
+  { label: 'القدرة على السداد', value: 35 },
+  { label: 'استقرار الدخل', value: 15 },
+  { label: 'الالتزامات القائمة', value: 10 },
 ]
 
 const NOTIFICATIONS = [
-  { key: 'qist', label: 'Qist deviation above threshold', hint: 'High priority — email + in-app' },
-  { key: 'rased', label: 'Rased consistency alerts', hint: 'In-app, digest daily' },
-  { key: 'docs', label: 'Document uploads & verifications', hint: 'In-app only' },
-  { key: 'digest', label: 'Weekly portfolio digest', hint: 'Email, Mondays 9:00' },
+  { key: 'qist', label: 'انحراف قسط أعلى من الحد', hint: 'أولوية عالية، بريد إلكتروني + داخل التطبيق' },
+  { key: 'rased', label: 'تنبيهات اتساق راصد', hint: 'داخل التطبيق، ملخص يومي' },
+  { key: 'docs', label: 'رفع المستندات والتحقق منها', hint: 'داخل التطبيق فقط' },
+  { key: 'digest', label: 'ملخص المحفظة الأسبوعي', hint: 'بريد إلكتروني، الاثنين 9:00' },
 ]
 
 export default function SettingsRolesPage() {
@@ -60,69 +60,64 @@ export default function SettingsRolesPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 lg:grid-cols-2">
-        {/* Profile */}
-        <Card title="Profile Settings" className="anim-rise">
+        <Card title="إعدادات الملف الشخصي" className="anim-rise">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Full name</label>
-              <input defaultValue="Omar Farooq" className={inputClass} />
+              <label className="mb-1.5 block text-sm font-semibold text-ink">الاسم الكامل</label>
+              <input defaultValue={EMPLOYEE_NAME} className={inputClass} />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Role</label>
-              <input defaultValue="Relationship Manager" className={inputClass} />
+              <label className="mb-1.5 block text-sm font-semibold text-ink">الدور</label>
+              <input defaultValue={EMPLOYEE_ROLE} className={inputClass} />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Work email</label>
-              <input defaultValue="omar.farooq@bank.demo" className={inputClass} />
+              <label className="mb-1.5 block text-sm font-semibold text-ink">بريد العمل</label>
+              <input defaultValue="ohtman.saeed@bank.demo" className={inputClass} />
             </div>
           </div>
         </Card>
 
-        {/* Organization */}
-        <Card title="Organization Preferences" className="anim-rise">
+        <Card title="تفضيلات المؤسسة" className="anim-rise">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Currency</label>
-              <select className={inputClass} defaultValue="PKR — Pakistani Rupee">
-                <option>PKR — Pakistani Rupee</option>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">العملة</label>
+              <select className={inputClass} defaultValue="SAR — Saudi Riyal">
                 <option>SAR — Saudi Riyal</option>
                 <option>USD — US Dollar</option>
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Language</label>
-              <select className={inputClass} defaultValue="English">
-                <option>English</option>
-                <option>اردو — Urdu</option>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">اللغة</label>
+              <select className={inputClass} defaultValue="العربية — Arabic">
                 <option>العربية — Arabic</option>
+                <option>English</option>
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Time zone</label>
-              <select className={inputClass} defaultValue="Asia/Karachi (PKT)">
-                <option>Asia/Karachi (PKT)</option>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">المنطقة الزمنية</label>
+              <select className={inputClass} defaultValue="Asia/Riyadh (AST)">
                 <option>Asia/Riyadh (AST)</option>
+                <option>UTC</option>
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Date format</label>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">تنسيق التاريخ</label>
               <select className={inputClass} defaultValue="DD MMM YYYY">
                 <option>DD MMM YYYY</option>
-                <option>MM/DD/YYYY</option>
+                <option>YYYY/MM/DD</option>
               </select>
             </div>
           </div>
         </Card>
       </div>
 
-      {/* Role permissions */}
-      <Card title="Role Permissions" subtitle="Who can do what in the workflow" className="anim-rise" pad="p-3">
+      <Card title="صلاحيات الأدوار" subtitle="من يستطيع تنفيذ كل خطوة في المسار" className="anim-rise" pad="p-3">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line">
-                <th className="px-4 py-3 text-left text-[11px] uppercase tracking-wider text-muted">Role</th>
-                {['Run Simulation', 'Run Qist', 'Final Decision', 'Edit Settings'].map((h) => (
+                <th className="px-4 py-3 text-right text-[11px] uppercase tracking-wider text-muted">الدور</th>
+                {['تشغيل المحاكاة', 'تشغيل قسط', 'القرار النهائي', 'تعديل الإعدادات'].map((h) => (
                   <th key={h} className="px-4 py-3 text-center text-[11px] uppercase tracking-wider text-muted">
                     {h}
                   </th>
@@ -150,8 +145,7 @@ export default function SettingsRolesPage() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {/* Notifications */}
-        <Card title="Notification Settings" className="anim-rise">
+        <Card title="إعدادات الإشعارات" className="anim-rise">
           <ul className="space-y-4">
             {NOTIFICATIONS.map((n) => (
               <li key={n.key} className="flex items-center justify-between gap-4">
@@ -165,10 +159,9 @@ export default function SettingsRolesPage() {
           </ul>
         </Card>
 
-        {/* Model & threshold */}
-        <Card title="Model & Threshold" subtitle="Live — the review threshold feeds straight into the Qist engine" className="anim-rise">
+        <Card title="النموذج والحدود" subtitle="مباشر، حد المراجعة يغذي محرك قسط فورًا" className="anim-rise">
           <label className="mb-1.5 flex justify-between text-sm font-semibold text-ink">
-            Qist review threshold
+            حد مراجعة قسط
             <span className="text-teal-dark">{pct(state.reviewThreshold, 0)}</span>
           </label>
           <input
@@ -181,12 +174,11 @@ export default function SettingsRolesPage() {
             className="w-full"
           />
           <p className="mt-1.5 text-xs font-light leading-relaxed text-muted">
-            Deals whose fair-share deviation exceeds this limit are flagged for manual review.
-            Default 12%.
+            الصفقات التي يتجاوز انحراف حصتها العادلة هذا الحد تُعلّم للمراجعة اليدوية. الافتراضي 12%.
           </p>
 
           <div className="mt-5 border-t border-line pt-4">
-            <p className="mb-3 text-sm font-semibold text-ink">Decision model weights (production target)</p>
+            <p className="mb-3 text-sm font-semibold text-ink">أوزان نموذج القرار (هدف الإنتاج)</p>
             <div className="space-y-3">
               {MODEL_WEIGHTS.map((w) => (
                 <div key={w.label}>
@@ -201,14 +193,14 @@ export default function SettingsRolesPage() {
           </div>
 
           <div className="mt-5 border-t border-line pt-4 text-xs font-light text-muted">
-            Traditional split defaults · Bank 40% · Client 35% · Investor 25%
+            افتراضات التقسيم التقليدي · البنك 40% · العميل 35% · المستثمر 25%
           </div>
         </Card>
       </div>
 
       <div className="anim-rise flex justify-end">
-        <Button icon={<Save size={16} />} onClick={() => toast('Settings saved (demo). Threshold changes apply to the next Qist run.')}>
-          Save changes
+        <Button icon={<Save size={16} />} onClick={() => toast('تم حفظ الإعدادات (تجريبي). تغييرات الحد تطبق على تشغيل قسط التالي.')}>
+          حفظ التغييرات
         </Button>
       </div>
     </div>

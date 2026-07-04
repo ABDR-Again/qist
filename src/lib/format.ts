@@ -8,9 +8,9 @@ export function round2(n: number): number {
   return Math.round(n * 100) / 100
 }
 
-/** Format a currency amount, e.g. `PKR 1,000,000`. */
-export function pkr(n: number): string {
-  return `PKR ${Math.round(n).toLocaleString('en-US')}`
+/** Format a Saudi riyal amount, e.g. `SAR 1,000,000`. */
+export function sar(n: number): string {
+  return `SAR ${Math.round(n).toLocaleString('en-US')}`
 }
 
 /** Format a decimal (0–1) as a percentage string, e.g. `14.3%`. */

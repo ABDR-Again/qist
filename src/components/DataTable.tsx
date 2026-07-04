@@ -37,7 +37,7 @@ export default function DataTable<T>({ columns, rows, rowKey, onRowClick, empty 
           {rows.length === 0 && (
             <tr>
               <td colSpan={columns.length} className="px-4 py-10 text-center font-light text-muted">
-                {empty ?? 'Nothing to show yet.'}
+                {empty ?? 'لا توجد بيانات لعرضها بعد.'}
               </td>
             </tr>
           )}

@@ -46,7 +46,7 @@ npm run preview    # serve the production build locally
 6. **Generate Customer Report** — the customer-facing educational report (Download PDF shows the
    demo toast).
 7. **Continue to Transaction Input** — defaults are pre-filled from the simulation
-   (PKR 1,000,000 · Bank 40 / Investor 60 · risk 0.16 · commitment 0.84 · 14.5% expected).
+   (SAR 1,000,000 · Bank 40 / Investor 60 · risk 0.16 · commitment 0.84 · 14.5% expected).
 8. **Run Qist Engine** — a short "computing coalitions" moment, then the results.
 9. **Qist Results** — fair shares ≈ Bank 25.7% / Client 41.4% / Investor 32.9%, max deviation
    **≈ 14.3%** → **flagged for review** (see *Demo tips* below — this is intentional).
@@ -117,7 +117,7 @@ If the largest gap exceeds the review threshold (default **12%**), the deal is
 **Production would additionally need:** a scoring service with calibrated/validated weights,
 real Rased data ingestion (statements, bureau, device signals), model governance +
 explainability audit, Shariah-compliance review of the profit structures, role-based access with
-real auth, and localisation (Urdu/Arabic, RTL).
+real auth, and Arabic RTL localisation.
 
 ## Design notes
 

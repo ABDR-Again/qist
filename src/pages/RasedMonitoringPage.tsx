@@ -6,6 +6,7 @@ import DataTable, { type Column } from '../components/DataTable'
 import MetricCard from '../components/MetricCard'
 import { DECLARED_OBSERVED, RASED_SIGNALS } from '../data/mockCases'
 import { useApp } from '../state'
+import { rasedLabel, severityLabel } from '../lib/labels'
 
 type ObservedRow = (typeof DECLARED_OBSERVED)[number]
 
@@ -13,15 +14,15 @@ export default function RasedMonitoringPage() {
   const { sim, navigate, toast } = useApp()
 
   const columns: Column<ObservedRow>[] = [
-    { key: 'metric', header: 'Metric', render: (r) => <span className="font-semibold text-ink">{r.metric}</span> },
-    { key: 'declared', header: 'Declared (simulation)', render: (r) => <span className="font-light">{r.declared}</span> },
-    { key: 'observed', header: 'Observed (behaviour)', render: (r) => <span className="font-light">{r.observed}</span> },
+    { key: 'metric', header: 'المؤشر', render: (r) => <span className="font-semibold text-ink">{r.metric}</span> },
+    { key: 'declared', header: 'المعلن (المحاكاة)', render: (r) => <span className="font-light">{r.declared}</span> },
+    { key: 'observed', header: 'المرصود (السلوك)', render: (r) => <span className="font-light">{r.observed}</span> },
     {
       key: 'match',
-      header: 'Match',
+      header: 'المطابقة',
       render: (r) => (
         <Badge tone={r.match ? 'success' : 'warning'} dot>
-          {r.match ? 'Consistent' : 'Variance'}
+          {r.match ? 'متسق' : 'تباين'}
         </Badge>
       ),
     },
@@ -29,55 +30,52 @@ export default function RasedMonitoringPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="anim-rise flex flex-wrap items-center gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-navy">Rased (راصد) Monitoring</h1>
+          <h1 className="text-2xl font-semibold text-navy">مراقبة راصد</h1>
           <p className="text-sm font-light text-muted">
-            {sim.customerName} · consistency before financing, behaviour after
+            {sim.customerName} · الاتساق قبل التمويل والسلوك بعده
           </p>
         </div>
-        <Badge tone={rasedTone(sim.rased.status)} dot className="ml-auto px-3 py-1.5 text-sm">
-          Status · {sim.rased.status}
+        <Badge tone={rasedTone(sim.rased.status)} dot className="mr-auto px-3 py-1.5 text-sm">
+          الحالة · {rasedLabel(sim.rased.status)}
         </Badge>
       </div>
 
-      {/* Metrics */}
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
-          label="Consistency Score"
+          label="درجة الاتساق"
           value={`${sim.rased.consistency}/100`}
           icon={<Radar size={18} />}
           tone={rasedTone(sim.rased.status)}
-          sub="Average across scenario responses"
+          sub="متوسط إجابات السيناريوهات"
         />
         <MetricCard
-          label="Fraud Alert Level"
-          value={sim.rased.status === 'Clear' ? 'None' : sim.rased.status === 'Watch' ? 'Elevated' : 'High'}
+          label="مستوى تنبيه الاحتيال"
+          value={sim.rased.status === 'Clear' ? 'لا يوجد' : sim.rased.status === 'Watch' ? 'مرتفع نسبيًا' : 'مرتفع'}
           icon={<BellRing size={18} />}
           tone={rasedTone(sim.rased.status)}
-          sub="From contradiction detection"
+          sub="من اكتشاف التناقضات"
         />
         <MetricCard
-          label="Behavioral Match"
+          label="المطابقة السلوكية"
           value="91%"
           icon={<Activity size={18} />}
           tone="teal"
-          sub="Declared pattern vs observed data"
+          sub="النمط المعلن مقابل البيانات المرصودة"
         />
         <MetricCard
-          label="Re-evaluation"
-          value="Scheduled"
+          label="إعادة التقييم"
+          value="مجدولة"
           icon={<RefreshCcw size={18} />}
           tone="info"
-          sub="Next automatic check · 15 Jul 2026"
+          sub="الفحص التلقائي التالي · 15 يوليو 2026"
         />
       </div>
 
-      {/* Declared vs observed */}
       <Card
-        title="Declared vs observed"
-        subtitle="Rased compares what the simulation suggested with what real behaviour shows"
+        title="المعلن مقابل المرصود"
+        subtitle="يقارن راصد ما اقترحته المحاكاة بما يظهره السلوك الحقيقي"
         className="anim-rise"
         pad="p-3"
       >
@@ -85,17 +83,16 @@ export default function RasedMonitoringPage() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Signal timeline */}
-        <Card title="Monitoring signals" subtitle="Most recent first" className="anim-rise">
+        <Card title="إشارات المراقبة" subtitle="الأحدث أولًا" className="anim-rise">
           <ul className="space-y-0">
             {[...RASED_SIGNALS].reverse().map((signal, i, arr) => (
               <li key={signal.title} className="relative flex gap-3.5 pb-5 last:pb-0">
-                {i < arr.length - 1 && <span className="absolute left-[5px] top-4 h-full w-px bg-line" />}
+                {i < arr.length - 1 && <span className="absolute right-[5px] top-4 h-full w-px bg-line" />}
                 <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-teal" />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-ink">{signal.title}</span>
-                    <Badge tone={severityTone(signal.severity)}>{signal.severity}</Badge>
+                    <Badge tone={severityTone(signal.severity)}>{severityLabel(signal.severity)}</Badge>
                   </span>
                   <span className="block text-xs font-light leading-relaxed text-muted">{signal.detail}</span>
                   <span className="block text-[11px] font-light text-muted/70">{signal.time}</span>
@@ -105,7 +102,6 @@ export default function RasedMonitoringPage() {
           </ul>
         </Card>
 
-        {/* Alert card */}
         <div className="space-y-4">
           <Card className="anim-slide-right border-gold/40 bg-gold-soft/70" pad="p-6">
             <div className="flex items-start gap-3.5">
@@ -113,22 +109,20 @@ export default function RasedMonitoringPage() {
                 <ShieldQuestion size={20} />
               </span>
               <div>
-                <p className="font-semibold text-ink">Possible Inconsistency Detected — Manual Review Recommended</p>
+                <p className="font-semibold text-ink">تم اكتشاف احتمال عدم اتساق، ويوصى بمراجعة يدوية</p>
                 <p className="mt-1.5 text-sm font-light leading-relaxed text-muted">
-                  Week-3 discretionary spending ran 9% above the declared pattern. This is within
-                  tolerance for a Watch signal, but a short human check keeps the fingerprint
-                  trustworthy.
+                  الإنفاق الاختياري في الأسبوع الثالث كان أعلى من النمط المعلن بنسبة 9%. هذا ضمن تحمل إشارة المراقبة، لكن فحصًا بشريًا قصيرًا يحافظ على موثوقية البصمة.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2.5">
                   <Button
                     size="sm"
                     variant="secondary"
-                    onClick={() => toast('Signal acknowledged. Monitoring continues (demo).', 'info')}
+                    onClick={() => toast('تم تأكيد الإشارة. تستمر المراقبة (تجريبي).', 'info')}
                   >
-                    Acknowledge
+                    تأكيد
                   </Button>
                   <Button size="sm" icon={<FolderOpen size={15} />} onClick={() => navigate('cases')}>
-                    Open Case
+                    فتح الحالة
                   </Button>
                 </div>
               </div>
@@ -137,10 +131,7 @@ export default function RasedMonitoringPage() {
 
           <Card className="anim-slide-right" pad="p-5">
             <p className="text-sm font-light leading-relaxed text-muted">
-              <span className="font-semibold text-ink">How Rased works in this demo:</span> the
-              pre-financing layer runs live on the simulation answers (consistency average +
-              contradiction spread). The post-financing behavioural layer shown here uses mock
-              statement data — in production it would ingest real transaction feeds.
+              <span className="font-semibold text-ink">كيف يعمل راصد في هذا النموذج:</span> طبقة ما قبل التمويل تعمل مباشرة على إجابات المحاكاة. أما طبقة السلوك بعد التمويل المعروضة هنا فتستخدم بيانات كشف وهمية، وفي الإنتاج ستقرأ تغذيات معاملات حقيقية.
             </p>
           </Card>
         </div>

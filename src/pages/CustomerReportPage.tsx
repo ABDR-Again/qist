@@ -5,61 +5,59 @@ import Card from '../components/Card'
 import ProgressBar from '../components/ProgressBar'
 import ScoreRing from '../components/ScoreRing'
 import { useApp } from '../state'
-import { pkr } from '../lib/format'
+import { sar } from '../lib/format'
+import { commitmentLabel, riskLabel } from '../lib/labels'
 
 const ROADMAP = [
   {
-    horizon: '3 months',
+    horizon: '3 أشهر',
     icon: Target,
-    text: 'Build a one-month expense buffer and keep every installment on time to strengthen the fingerprint.',
+    text: 'بناء احتياطي مصروفات لشهر واحد والحفاظ على كل قسط في موعده لتقوية البصمة السلوكية.',
   },
   {
-    horizon: '6 months',
+    horizon: '6 أشهر',
     icon: PiggyBank,
-    text: 'Grow the emergency fund to two months of income — this typically lifts the awareness score into the Low-risk band.',
+    text: 'زيادة صندوق الطوارئ إلى شهرين من الدخل، وهذا غالبًا يرفع درجة الوعي إلى نطاق المخاطر المنخفضة.',
   },
   {
-    horizon: '12 months',
+    horizon: '12 شهرًا',
     icon: CalendarDays,
-    text: 'With a clean Rased record, unlock higher limits, better rates and investment advisory products.',
+    text: 'مع سجل راصد نظيف، يمكن فتح حدود أعلى وأسعار أفضل ومنتجات استشارية استثمارية.',
   },
 ]
 
 export default function CustomerReportPage() {
   const { sim, toast } = useApp()
 
-  // Rule-based eligibility: score-scaled and rounded to the nearest PKR 50,000.
   const eligibility = Math.round((sim.score * 12000) / 50000) * 50000
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      {/* Header */}
       <Card className="anim-rise" pad="p-7">
         <div className="flex flex-wrap items-center gap-6">
-          <ScoreRing value={sim.score} size={140} stroke={11} label="Financial Awareness Score" />
+          <ScoreRing value={sim.score} size={140} stroke={11} label="درجة الوعي المالي" />
           <div className="min-w-0 flex-1">
             <Badge tone="teal" dot className="mb-2">
-              Personal financial report
+              تقرير مالي شخصي
             </Badge>
             <h1 className="text-2xl font-semibold text-navy">
-              {sim.customerName}, here's what your decisions say about you
+              {sim.customerName}، هذا ما تقوله قراراتك المالية عنك
             </h1>
             <p className="mt-2 text-[15px] font-light leading-relaxed text-muted">{sim.summary}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge tone={riskTone(sim.riskLevel)} dot>
-                {sim.riskLevel} risk
+                مخاطر {riskLabel(sim.riskLevel)}
               </Badge>
               <Badge tone={sim.commitment.label === 'Strong' ? 'success' : 'warning'} dot>
-                {sim.commitment.label} commitment
+                التزام {commitmentLabel(sim.commitment.label)}
               </Badge>
             </div>
           </div>
         </div>
       </Card>
 
-      {/* Strengths & improvements */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card title="Your Strengths" className="anim-rise">
+        <Card title="نقاط قوتك" className="anim-rise">
           <ul className="space-y-4">
             {sim.strengths.map((s) => (
               <li key={s.dimension}>
@@ -73,7 +71,7 @@ export default function CustomerReportPage() {
           </ul>
         </Card>
 
-        <Card title="Areas to Improve" className="anim-rise">
+        <Card title="مجالات التحسين" className="anim-rise">
           <ul className="space-y-4">
             {sim.improvements.map((s) => (
               <li key={s.dimension}>
@@ -88,8 +86,7 @@ export default function CustomerReportPage() {
         </Card>
       </div>
 
-      {/* Actionable tips */}
-      <Card title="Actionable Tips" subtitle="Small habits with an outsized effect on your score" className="anim-rise">
+      <Card title="نصائح عملية" subtitle="عادات صغيرة تؤثر بقوة على درجتك" className="anim-rise">
         <ul className="stagger grid gap-3 sm:grid-cols-2">
           {sim.improvements.map((s) => (
             <li key={s.dimension} className="flex items-start gap-3 rounded-control border border-line bg-page p-4">
@@ -104,14 +101,13 @@ export default function CustomerReportPage() {
               <Lightbulb size={16} />
             </span>
             <span className="text-sm font-light leading-relaxed text-ink">
-              Keep answering honestly — the fingerprint works best when it reflects real behaviour.
+              استمر في الإجابة بصدق، فالبصمة تعمل بأفضل صورة عندما تعكس السلوك الحقيقي.
             </span>
           </li>
         </ul>
       </Card>
 
-      {/* Roadmap */}
-      <Card title="Financial Roadmap" subtitle="Where consistent habits can take you" className="anim-rise">
+      <Card title="خارطة الطريق المالية" subtitle="إلى أين يمكن أن تقودك العادات المنتظمة" className="anim-rise">
         <div className="stagger grid gap-3 sm:grid-cols-3">
           {ROADMAP.map((step) => {
             const Icon = step.icon
@@ -131,30 +127,28 @@ export default function CustomerReportPage() {
         </div>
       </Card>
 
-      {/* Eligibility */}
       <Card className="anim-rise border-teal/25 bg-mint/50" pad="p-6">
         <div className="flex flex-wrap items-center gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-teal-dark">Suggested financing eligibility</p>
-            <p className="mt-1 text-3xl font-semibold text-navy">up to {pkr(eligibility)}</p>
+            <p className="text-sm font-semibold text-teal-dark">أهلية التمويل المقترحة</p>
+            <p className="mt-1 text-3xl font-semibold text-navy">حتى {sar(eligibility)}</p>
             <p className="mt-1 text-xs font-light text-muted">
-              Indicative only — based on your current awareness score of {sim.score}/100. Final
-              terms depend on the full Qist review.
+              تقديرية فقط، بناءً على درجة الوعي الحالية {sim.score}/100. تعتمد الشروط النهائية على مراجعة قسط الكاملة.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button
               icon={<Download size={16} />}
-              onClick={() => toast('Report ready for download in demo mode.')}
+              onClick={() => toast('التقرير جاهز للتنزيل في الوضع التجريبي.')}
             >
-              Download PDF
+              تنزيل PDF
             </Button>
             <Button
               variant="secondary"
               icon={<PhoneCall size={16} />}
-              onClick={() => toast('An advisor will call you within one working day (demo).', 'info')}
+              onClick={() => toast('سيتصل بك مستشار خلال يوم عمل واحد (تجريبي).', 'info')}
             >
-              Book Advisor Call
+              حجز اتصال مع مستشار
             </Button>
           </div>
         </div>

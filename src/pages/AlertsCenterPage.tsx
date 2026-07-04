@@ -6,9 +6,18 @@ import Card from '../components/Card'
 import ProgressBar from '../components/ProgressBar'
 import { ALERTS, ALERT_TABS } from '../data/mockCases'
 import { useApp } from '../state'
+import { severityLabel, sourceLabel } from '../lib/labels'
 import type { AlertSeverity } from '../types'
 
 const SEVERITIES: AlertSeverity[] = ['High', 'Medium', 'Low', 'Info']
+
+const TAB_LABELS: Record<(typeof ALERT_TABS)[number], string> = {
+  All: 'الكل',
+  Qist: 'قسط',
+  Rased: 'راصد',
+  Reviews: 'المراجعات',
+  Tasks: 'المهام',
+}
 
 export default function AlertsCenterPage() {
   const { navigate, toast } = useApp()
@@ -28,12 +37,11 @@ export default function AlertsCenterPage() {
 
   const markAll = () => {
     setRead(new Set(ALERTS.map((a) => a.id)))
-    toast('All notifications marked as read (demo).', 'info')
+    toast('تم تعليم كل الإشعارات كمقروءة (تجريبي).', 'info')
   }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-      {/* Alert feed */}
       <Card className="anim-rise" pad="p-0">
         <div className="flex flex-wrap gap-1 border-b border-line px-4 pt-4">
           {ALERT_TABS.map((t) => (
@@ -46,8 +54,8 @@ export default function AlertsCenterPage() {
                   : 'font-light text-muted hover:text-ink'
               }`}
             >
-              {t}
-              <span className="ml-1.5 text-xs text-muted">
+              {TAB_LABELS[t]}
+              <span className="mr-1.5 text-xs text-muted">
                 {t === 'All' ? ALERTS.length : ALERTS.filter((a) => a.source === t).length}
               </span>
             </button>
@@ -63,7 +71,7 @@ export default function AlertsCenterPage() {
                   onClick={() => {
                     setRead((prev) => new Set(prev).add(alert.id))
                   }}
-                  className={`flex w-full items-start gap-3.5 px-5 py-4 text-left transition-all duration-200 hover:bg-mint/40 ${
+                  className={`flex w-full items-start gap-3.5 px-5 py-4 text-right transition-all duration-200 hover:bg-mint/40 ${
                     isRead ? 'opacity-55' : ''
                   }`}
                 >
@@ -75,13 +83,13 @@ export default function AlertsCenterPage() {
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-ink">{alert.title}</span>
-                      <Badge tone={severityTone(alert.severity)}>{alert.severity}</Badge>
-                      <Badge tone="neutral">{alert.source}</Badge>
+                      <Badge tone={severityTone(alert.severity)}>{severityLabel(alert.severity)}</Badge>
+                      <Badge tone="neutral">{sourceLabel(alert.source)}</Badge>
                     </span>
                     <span className="mt-0.5 block text-sm font-light leading-relaxed text-muted">{alert.detail}</span>
                     <span className="mt-1 block text-[11px] font-light text-muted/70">
                       {alert.time}
-                      {isRead ? ' · read' : ' · click to mark read'}
+                      {isRead ? ' · مقروء' : ' · انقر للتعليم كمقروء'}
                     </span>
                   </span>
                 </button>
@@ -91,28 +99,27 @@ export default function AlertsCenterPage() {
         </ul>
       </Card>
 
-      {/* Right column */}
       <div className="space-y-4">
-        <Card title="Today at a glance" className="anim-slide-right">
+        <Card title="لمحة اليوم" className="anim-slide-right">
           <div className="flex items-center gap-4">
             <span className="flex h-11 w-11 items-center justify-center rounded-control bg-danger-soft text-danger">
               <BellRing size={20} />
             </span>
             <div>
               <p className="text-2xl font-semibold text-ink">{ALERTS.length - read.size}</p>
-              <p className="text-xs font-light text-muted">unread notifications</p>
+              <p className="text-xs font-light text-muted">إشعارات غير مقروءة</p>
             </div>
           </div>
         </Card>
 
-        <Card title="By severity" className="anim-slide-right">
+        <Card title="حسب الشدة" className="anim-slide-right">
           <div className="space-y-3.5">
             {SEVERITIES.map((s) => {
               const count = ALERTS.filter((a) => a.severity === s).length
               return (
                 <div key={s}>
                   <div className="mb-1 flex justify-between text-xs">
-                    <span className="font-light text-muted">{s}</span>
+                    <span className="font-light text-muted">{severityLabel(s)}</span>
                     <span className="font-semibold text-ink">{count}</span>
                   </div>
                   <ProgressBar
@@ -126,23 +133,23 @@ export default function AlertsCenterPage() {
           </div>
         </Card>
 
-        <Card title="By source" className="anim-slide-right">
+        <Card title="حسب المصدر" className="anim-slide-right">
           <div className="flex flex-wrap gap-2">
             {bySource.map(([source, count]) => (
               <Badge key={source} tone="info">
-                {source} · {count}
+                {sourceLabel(source as typeof ALERTS[number]['source'])} · {count}
               </Badge>
             ))}
           </div>
         </Card>
 
-        <Card title="Quick actions" className="anim-slide-right">
+        <Card title="إجراءات سريعة" className="anim-slide-right">
           <div className="space-y-2.5">
             <Button size="sm" variant="secondary" full icon={<CheckCheck size={15} />} onClick={markAll}>
-              Mark all as read
+              تعليم الكل كمقروء
             </Button>
             <Button size="sm" full icon={<FolderOpen size={15} />} onClick={() => navigate('cases')}>
-              Open Cases workspace
+              فتح مساحة الحالات
             </Button>
           </div>
         </Card>

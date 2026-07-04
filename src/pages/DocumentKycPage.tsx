@@ -15,6 +15,7 @@ import Card from '../components/Card'
 import ProgressBar from '../components/ProgressBar'
 import { DOCUMENTS, KYC_CHECKLIST, MOCK_CUSTOMER } from '../data/mockCases'
 import { initials } from '../lib/format'
+import { documentStatusLabel } from '../lib/labels'
 import { useApp } from '../state'
 import type { DocumentStatus } from '../types'
 
@@ -32,22 +33,21 @@ export default function DocumentKycPage() {
   const [dragOver, setDragOver] = useState(false)
 
   const verified = docs.filter((d) => d.status === 'Verified').length
-  const compliance = Math.round((verified / docs.length) * 100) + 3 // small KYC bonus → ~86%
+  const compliance = Math.round((verified / docs.length) * 100) + 3
 
   const verifyDoc = (id: string) => {
     setVerifying(id)
     window.setTimeout(() => {
-      setDocs((prev) => prev.map((d) => (d.id === id ? { ...d, status: 'Verified', meta: `${d.meta} · verified just now` } : d)))
+      setDocs((prev) => prev.map((d) => (d.id === id ? { ...d, status: 'Verified', meta: `${d.meta} · تم التحقق الآن` } : d)))
       setVerifying(null)
-      toast('Bank statement verified against declared income (demo).')
+      toast('تم التحقق من كشف الحساب مقابل الدخل المعلن (تجريبي).')
     }, 1000)
   }
 
-  const mockUpload = () => toast('Document received — queued for verification (demo).', 'info')
+  const mockUpload = () => toast('تم استلام المستند وإدراجه للتحقق (تجريبي).', 'info')
 
   return (
     <div className="space-y-6">
-      {/* Customer strip */}
       <Card className="anim-rise" pad="p-5">
         <div className="flex flex-wrap items-center gap-4">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white">
@@ -56,19 +56,17 @@ export default function DocumentKycPage() {
           <div>
             <p className="font-semibold text-ink">{MOCK_CUSTOMER.name}</p>
             <p className="text-xs font-light text-muted">
-              {MOCK_CUSTOMER.id} · CASE-2101 · applied {MOCK_CUSTOMER.appliedDate}
+              {MOCK_CUSTOMER.id} · CASE-2101 · تاريخ الطلب {MOCK_CUSTOMER.appliedDate}
             </p>
           </div>
-          <Badge tone="warning" dot className="ml-auto">
-            {docs.length - verified} document{docs.length - verified === 1 ? '' : 's'} outstanding
+          <Badge tone="warning" dot className="mr-auto">
+            {docs.length - verified} مستندات متبقية
           </Badge>
         </div>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
-        {/* Left */}
         <div className="space-y-4">
-          {/* Dropzone */}
           <button
             onDragOver={(e) => {
               e.preventDefault()
@@ -88,11 +86,10 @@ export default function DocumentKycPage() {
             <span className={`flex h-12 w-12 items-center justify-center rounded-full bg-mint text-teal-dark transition-transform duration-200 ${dragOver ? 'scale-110' : ''}`}>
               <CloudUpload size={22} />
             </span>
-            <p className="text-sm font-semibold text-ink">Drop files here, or click to upload</p>
-            <p className="text-xs font-light text-muted">PDF, JPG or PNG · up to 10 MB · demo only, nothing is stored</p>
+            <p className="text-sm font-semibold text-ink">اسحب الملفات هنا أو انقر للرفع</p>
+            <p className="text-xs font-light text-muted">PDF أو JPG أو PNG · حتى 10 MB · تجريبي فقط ولا يتم التخزين</p>
           </button>
 
-          {/* Document cards */}
           <div className="stagger grid gap-3 sm:grid-cols-2">
             {docs.map((doc) => (
               <Card key={doc.id} hover pad="p-4">
@@ -103,7 +100,7 @@ export default function DocumentKycPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-sm font-semibold text-ink">{doc.name}</p>
-                      <Badge tone={STATUS_TONES[doc.status]}>{doc.status}</Badge>
+                      <Badge tone={STATUS_TONES[doc.status]}>{documentStatusLabel(doc.status)}</Badge>
                     </div>
                     <p className="mt-1 text-xs font-light leading-relaxed text-muted">{doc.meta}</p>
                     {doc.status === 'Needs Review' && (
@@ -115,7 +112,7 @@ export default function DocumentKycPage() {
                         disabled={verifying === doc.id}
                         onClick={() => verifyDoc(doc.id)}
                       >
-                        {verifying === doc.id ? 'Verifying…' : 'Verify file'}
+                        {verifying === doc.id ? 'جارٍ التحقق...' : 'تحقق من الملف'}
                       </Button>
                     )}
                     {doc.status === 'Missing' && (
@@ -124,9 +121,9 @@ export default function DocumentKycPage() {
                         variant="secondary"
                         className="mt-2.5"
                         icon={<FilePlus2 size={14} />}
-                        onClick={() => toast('Request sent to customer via SMS + email (demo).', 'info')}
+                        onClick={() => toast('تم إرسال الطلب إلى العميل عبر الرسائل والبريد (تجريبي).', 'info')}
                       >
-                        Request from customer
+                        طلبه من العميل
                       </Button>
                     )}
                   </div>
@@ -136,20 +133,18 @@ export default function DocumentKycPage() {
           </div>
         </div>
 
-        {/* Right */}
         <div className="space-y-4">
-          <Card title="Compliance Score" className="anim-slide-right">
+          <Card title="درجة الالتزام" className="anim-slide-right">
             <p className="text-4xl font-semibold text-teal-dark">{compliance}%</p>
             <div className="mt-3">
               <ProgressBar value={compliance} />
             </div>
             <p className="mt-2.5 text-xs font-light leading-relaxed text-muted">
-              {verified} of {docs.length} documents verified. Address verification is the only open
-              KYC item.
+              تم التحقق من {verified} من {docs.length} مستندات. التحقق من العنوان هو بند KYC المفتوح الوحيد.
             </p>
           </Card>
 
-          <Card title="KYC Checklist" className="anim-slide-right">
+          <Card title="قائمة تحقق KYC" className="anim-slide-right">
             <ul className="space-y-2.5">
               {KYC_CHECKLIST.map((item) => (
                 <li key={item.label} className="flex items-start gap-2.5 text-sm font-light leading-relaxed text-ink">
@@ -164,11 +159,11 @@ export default function DocumentKycPage() {
             </ul>
           </Card>
 
-          <Card title="Document Summary" className="anim-slide-right">
+          <Card title="ملخص المستندات" className="anim-slide-right">
             <dl className="space-y-2.5 text-sm">
               {(['Verified', 'Needs Review', 'Pending', 'Missing'] as DocumentStatus[]).map((status) => (
                 <div key={status} className="flex items-center justify-between">
-                  <dt className="font-light text-muted">{status}</dt>
+                  <dt className="font-light text-muted">{documentStatusLabel(status)}</dt>
                   <dd>
                     <Badge tone={STATUS_TONES[status]}>{docs.filter((d) => d.status === status).length}</Badge>
                   </dd>
@@ -180,12 +175,12 @@ export default function DocumentKycPage() {
                 size="sm"
                 variant="secondary"
                 full
-                onClick={() => toast('Reminder sent for all outstanding documents (demo).', 'info')}
+                onClick={() => toast('تم إرسال تذكير لكل المستندات المتبقية (تجريبي).', 'info')}
               >
-                Request More Documents
+                طلب مستندات إضافية
               </Button>
               <Button size="sm" full iconRight={<ArrowRight size={14} />} onClick={() => navigate('dashboard')}>
-                Continue to Decision
+                المتابعة إلى القرار
               </Button>
             </div>
           </Card>

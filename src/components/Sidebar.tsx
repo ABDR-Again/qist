@@ -33,42 +33,42 @@ interface NavGroup {
 
 const GROUPS: NavGroup[] = [
   {
-    label: 'Overview',
+    label: 'نظرة عامة',
     items: [
-      { route: 'home', label: 'Home', icon: LayoutDashboard },
-      { route: 'dashboard', label: 'Decision Dashboard', icon: Gauge },
+      { route: 'home', label: 'الرئيسية', icon: LayoutDashboard },
+      { route: 'dashboard', label: 'لوحة القرار', icon: Gauge },
     ],
   },
   {
-    label: 'Customer Journey',
+    label: 'رحلة العميل',
     items: [
-      { route: 'sim-intro', label: 'Simulation', icon: PlayCircle },
-      { route: 'sim-results', label: 'Simulation Results', icon: ClipboardCheck },
-      { route: 'customer-report', label: 'Customer Report', icon: FileText },
-      { route: 'final-offer', label: 'Final Offer', icon: BadgeCheck },
+      { route: 'sim-intro', label: 'المحاكاة', icon: PlayCircle },
+      { route: 'sim-results', label: 'نتائج المحاكاة', icon: ClipboardCheck },
+      { route: 'customer-report', label: 'تقرير العميل', icon: FileText },
+      { route: 'final-offer', label: 'العرض النهائي', icon: BadgeCheck },
     ],
   },
   {
-    label: 'Deal Engine',
+    label: 'محرك الصفقة',
     items: [
-      { route: 'transaction', label: 'Transactions', icon: ArrowLeftRight },
-      { route: 'qist-results', label: 'Qist Engine', icon: Scale },
+      { route: 'transaction', label: 'المعاملات', icon: ArrowLeftRight },
+      { route: 'qist-results', label: 'محرك قسط', icon: Scale },
     ],
   },
   {
-    label: 'Operations',
+    label: 'العمليات',
     items: [
-      { route: 'cases', label: 'Cases', icon: FolderOpen },
-      { route: 'customer-360', label: 'Customer 360', icon: CircleUser },
-      { route: 'documents', label: 'Documents & KYC', icon: FileSearch },
-      { route: 'rased', label: 'Rased Monitoring', icon: Radar },
-      { route: 'alerts', label: 'Notifications', icon: Bell },
-      { route: 'reports', label: 'Reports', icon: BarChart3 },
+      { route: 'cases', label: 'الحالات', icon: FolderOpen },
+      { route: 'customer-360', label: 'ملف العميل 360', icon: CircleUser },
+      { route: 'documents', label: 'المستندات والتحقق', icon: FileSearch },
+      { route: 'rased', label: 'مراقبة راصد', icon: Radar },
+      { route: 'alerts', label: 'الإشعارات', icon: Bell },
+      { route: 'reports', label: 'التقارير', icon: BarChart3 },
     ],
   },
   {
-    label: 'System',
-    items: [{ route: 'settings', label: 'Settings', icon: Settings }],
+    label: 'النظام',
+    items: [{ route: 'settings', label: 'الإعدادات', icon: Settings }],
   },
 ]
 
@@ -86,10 +86,9 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
 
   return (
     <div className="flex h-full flex-col bg-white">
-      {/* Brand */}
       <button
         onClick={() => go('home')}
-        className="press flex items-center gap-3 px-5 pb-5 pt-6 text-left"
+        className="press flex items-center gap-3 px-5 pb-5 pt-6 text-right"
       >
         <span className="flex h-10 w-10 items-center justify-center rounded-control bg-teal text-white shadow-card">
           <Scale size={19} />
@@ -98,11 +97,10 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
           <span className="block text-[15px] font-semibold leading-tight text-navy">
             SimuLend + Qist
           </span>
-          <span className="block text-[11px] font-light text-muted">Fair Financing Suite</span>
+          <span className="block text-[11px] font-light text-muted">منصة التمويل العادل</span>
         </span>
       </button>
 
-      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 pb-4">
         {GROUPS.map((group) => (
           <div key={group.label} className="mt-4 first:mt-0">
@@ -117,20 +115,20 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                   <li key={item.route}>
                     <button
                       onClick={() => go(item.route)}
-                      className={`group relative flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-sm transition-all duration-200 ${
+                      className={`group relative flex w-full items-center gap-3 rounded-control px-3 py-2 text-right text-sm transition-all duration-200 ${
                         active
                           ? 'bg-sky-soft font-semibold text-navy'
                           : 'font-normal text-muted hover:bg-page hover:text-ink'
                       }`}
                     >
                       <span
-                        className={`absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-teal transition-transform duration-300 ${
+                        className={`absolute right-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-l-full bg-teal transition-transform duration-300 ${
                           active ? 'scale-y-100' : 'scale-y-0'
                         }`}
                       />
                       <Icon
                         size={17}
-                        className={`shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${
+                        className={`shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 ${
                           active ? 'text-teal' : ''
                         }`}
                       />
@@ -144,16 +142,15 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
         ))}
       </nav>
 
-      {/* Footer */}
       <div className="border-t border-line p-4">
         <div className="mb-3 rounded-control bg-mint px-3 py-2 text-[11px] font-light text-teal-dark">
-          Demo environment · mock data only
+          بيئة تجريبية · بيانات وهمية فقط
         </div>
         <button
           onClick={() => go('login')}
           className="press flex w-full items-center gap-2 rounded-control px-3 py-2 text-sm text-muted transition-colors hover:bg-danger-soft hover:text-danger"
         >
-          <LogOut size={16} /> Sign out
+          <LogOut size={16} /> تسجيل الخروج
         </button>
       </div>
     </div>

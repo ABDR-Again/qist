@@ -6,65 +6,64 @@ import MetricCard from '../components/MetricCard'
 import ProgressBar from '../components/ProgressBar'
 import ScoreRing from '../components/ScoreRing'
 import { useApp } from '../state'
+import { commitmentLabel, rasedLabel, riskLabel } from '../lib/labels'
 
 export default function SimulationResultsPage() {
   const { sim, simIsLive, navigate } = useApp()
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="anim-rise flex flex-wrap items-center gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-navy">Simulation Results</h1>
+          <h1 className="text-2xl font-semibold text-navy">نتائج المحاكاة</h1>
           <p className="text-sm font-light text-muted">
-            {sim.customerName} · SimuLend financial awareness assessment
+            {sim.customerName} · تقييم الوعي المالي من SimuLend
           </p>
         </div>
-        <div className="ml-auto flex gap-2">
+        <div className="mr-auto flex gap-2">
           {!simIsLive && (
             <Badge tone="info" dot>
-              Showing default demo path
+              عرض مسار تجريبي افتراضي
             </Badge>
           )}
           <Badge tone={rasedTone(sim.rased.status)} dot>
-            Rased {sim.rased.status}
+            راصد {rasedLabel(sim.rased.status)}
           </Badge>
         </div>
       </div>
 
-      {/* Score + metrics */}
       <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <Card hover className="anim-rise flex flex-col items-center justify-center py-8 text-center">
-          <ScoreRing value={sim.score} size={170} stroke={13} label="Financial Awareness Score" />
+          <ScoreRing value={sim.score} size={170} stroke={13} label="درجة الوعي المالي" />
           <Badge tone={riskTone(sim.riskLevel)} dot className="mt-4">
-            {sim.riskLevel} risk
+            مخاطر {riskLabel(sim.riskLevel)}
           </Badge>
         </Card>
 
         <div className="stagger grid gap-4 sm:grid-cols-2">
           <MetricCard
-            label="Risk Level"
-            value={sim.riskLevel}
-            sub="Behaviour-based risk band"
+            label="مستوى المخاطر"
+            value={riskLabel(sim.riskLevel)}
+            sub="نطاق مخاطر مبني على السلوك"
             icon={<Gauge size={18} />}
             tone={riskTone(sim.riskLevel)}
           />
           <MetricCard
-            label="Commitment Indicator"
-            value={sim.commitment.label}
-            sub={`${sim.commitment.value}/100 · repayment + consistency`}
+            label="مؤشر الالتزام"
+            value={commitmentLabel(sim.commitment.label)}
+            sub={`${sim.commitment.value}/100 · السداد + الاتساق`}
             icon={<TrendingUp size={18} />}
             tone={sim.commitment.label === 'Strong' ? 'success' : sim.commitment.label === 'Moderate' ? 'warning' : 'danger'}
           />
           <MetricCard
-            label="Rased Consistency"
-            value={sim.rased.status}
-            sub={`Consistency average ${sim.rased.consistency}/100`}
+            label="اتساق راصد"
+            value={rasedLabel(sim.rased.status)}
+            sub={`متوسط الاتساق ${sim.rased.consistency}/100`}
             icon={<Radar size={18} />}
             tone={rasedTone(sim.rased.status)}
           />
           <Card hover pad="p-5">
-            <p className="text-[13px] font-light text-muted">Consistency signal</p>
+            <p className="text-[13px] font-light text-muted">إشارة الاتساق</p>
             <div className="mt-3">
               <ProgressBar
                 value={sim.rased.consistency}
@@ -76,27 +75,25 @@ export default function SimulationResultsPage() {
         </div>
       </div>
 
-      {/* AI summary */}
       <Card className="anim-rise" pad="p-6">
         <div className="flex items-start gap-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-mint text-teal-dark">
             <Sparkles size={18} />
           </span>
           <div>
-            <p className="font-semibold text-ink">AI Summary</p>
+            <p className="font-semibold text-ink">الملخص الذكي</p>
             <p className="mt-1.5 max-w-3xl text-[15px] font-light leading-relaxed text-muted">
               {sim.summary}
             </p>
             <p className="mt-2 text-xs font-light text-muted/80">
-              Generated with transparent rule-based logic in this demo.
+              تم توليده بمنطق شفاف قائم على قواعد في هذا النموذج التجريبي.
             </p>
           </div>
         </div>
       </Card>
 
-      {/* Strengths & improvements */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Strengths" subtitle="Highest-scoring behavioural dimensions" className="anim-rise">
+        <Card title="نقاط القوة" subtitle="أعلى الأبعاد السلوكية تسجيلًا" className="anim-rise">
           <ul className="space-y-4">
             {sim.strengths.map((s) => (
               <li key={s.dimension}>
@@ -110,7 +107,7 @@ export default function SimulationResultsPage() {
           </ul>
         </Card>
 
-        <Card title="Improvement Areas" subtitle="Where guided support adds the most value" className="anim-rise">
+        <Card title="مجالات التحسين" subtitle="حيث يضيف الدعم الموجه أكبر قيمة" className="anim-rise">
           <ul className="space-y-4">
             {sim.improvements.map((s) => (
               <li key={s.dimension}>
@@ -126,13 +123,12 @@ export default function SimulationResultsPage() {
         </Card>
       </div>
 
-      {/* Actions */}
       <div className="anim-rise flex flex-wrap gap-3">
         <Button variant="secondary" icon={<FileText size={16} />} onClick={() => navigate('customer-report')}>
-          Generate Customer Report
+          توليد تقرير العميل
         </Button>
         <Button iconRight={<ArrowRight size={16} />} onClick={() => navigate('transaction')}>
-          Continue to Transaction Input
+          المتابعة إلى إدخال المعاملة
         </Button>
       </div>
     </div>

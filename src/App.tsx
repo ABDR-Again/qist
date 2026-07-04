@@ -23,22 +23,22 @@ import SettingsRolesPage from './pages/SettingsRolesPage'
 import FinalOfferPage from './pages/FinalOfferPage'
 
 const TITLES: Record<Exclude<Route, 'login'>, string> = {
-  home: 'Home',
-  'sim-intro': 'Customer Financial Simulation',
-  simulation: 'Simulation in Progress',
-  'sim-results': 'Simulation Results',
-  transaction: 'Transaction Input',
-  'qist-results': 'Qist Engine Results',
-  dashboard: 'Decision Dashboard',
-  'customer-report': 'Customer Report',
-  rased: 'Rased Monitoring',
-  cases: 'Cases',
-  'customer-360': 'Customer 360',
-  documents: 'Documents & KYC',
-  alerts: 'Notifications & Alerts',
-  reports: 'Reports & Analytics',
-  settings: 'Settings & Roles',
-  'final-offer': 'Final Offer',
+  home: 'الرئيسية',
+  'sim-intro': 'محاكاة العميل المالية',
+  simulation: 'المحاكاة قيد التنفيذ',
+  'sim-results': 'نتائج المحاكاة',
+  transaction: 'إدخال المعاملة',
+  'qist-results': 'نتائج محرك قسط',
+  dashboard: 'لوحة القرار',
+  'customer-report': 'تقرير العميل',
+  rased: 'مراقبة راصد',
+  cases: 'الحالات',
+  'customer-360': 'ملف العميل 360',
+  documents: 'المستندات والتحقق',
+  alerts: 'الإشعارات والتنبيهات',
+  reports: 'التقارير والتحليلات',
+  settings: 'الإعدادات والصلاحيات',
+  'final-offer': 'العرض النهائي',
 }
 
 function Page({ route }: { route: Exclude<Route, 'login'> }) {
@@ -105,7 +105,7 @@ function ToastCard({ toast }: { toast: Toast }) {
       <button
         onClick={() => dismissToast(toast.id)}
         className="press ml-1 shrink-0 rounded p-0.5 text-muted transition-colors hover:text-ink"
-        aria-label="Dismiss"
+        aria-label="إغلاق"
       >
         <X size={14} />
       </button>

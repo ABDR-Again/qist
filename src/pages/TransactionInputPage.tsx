@@ -6,6 +6,7 @@ import Card from '../components/Card'
 import ScoreRing from '../components/ScoreRing'
 import { useApp } from '../state'
 import { pct } from '../lib/format'
+import { commitmentLabel, playerLabel, rasedLabel, riskLabel } from '../lib/labels'
 import type { Player } from '../types'
 
 export default function TransactionInputPage() {
@@ -23,19 +24,18 @@ export default function TransactionInputPage() {
   const [tradInvestor, setTradInvestor] = useState(qistInput.traditionalSplit.Investor * 100)
   const [computing, setComputing] = useState(false)
 
-  /* Validation (spec section 9.6) */
   const errors = useMemo(() => {
     const list: string[] = []
     if (Math.abs(bankShare + investorShare - 100) > 0.001)
-      list.push('Bank share + Investor share must equal 100.')
-    if (!(amount > 0)) list.push('Financing amount must be greater than 0.')
+      list.push('يجب أن يساوي مجموع حصة البنك وحصة المستثمر 100.')
+    if (!(amount > 0)) list.push('يجب أن يكون مبلغ التمويل أكبر من 0.')
     if (realizedReturn === 0 && !(expectedReturn > 0))
-      list.push('Expected return must be greater than 0 when realized return is 0.')
-    if (clientRisk < 0.1 || clientRisk > 0.9) list.push('Client risk must be between 0.1 and 0.9.')
+      list.push('يجب أن يكون العائد المتوقع أكبر من 0 عندما يكون العائد الفعلي 0.')
+    if (clientRisk < 0.1 || clientRisk > 0.9) list.push('يجب أن تكون مخاطر العميل بين 0.1 و0.9.')
     if (clientCommitment < 0.3 || clientCommitment > 1)
-      list.push('Client commitment must be between 0.3 and 1.0.')
+      list.push('يجب أن يكون التزام العميل بين 0.3 و1.0.')
     if (Math.abs(tradBank + tradClient + tradInvestor - 100) > 0.001)
-      list.push('Traditional split must sum to 100.')
+      list.push('يجب أن يكون مجموع التقسيم التقليدي 100.')
     return list
   }, [amount, bankShare, investorShare, clientRisk, clientCommitment, expectedReturn, realizedReturn, tradBank, tradClient, tradInvestor])
 
@@ -44,7 +44,6 @@ export default function TransactionInputPage() {
   const submit = () => {
     if (!valid || computing) return
     setComputing(true)
-    // Short staged delay so the "computing coalitions" moment reads on screen.
     window.setTimeout(() => {
       const traditionalSplit: Record<Player, number> = {
         Bank: tradBank / 100,
@@ -69,18 +68,16 @@ export default function TransactionInputPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.5fr_0.9fr]">
-      {/* Left: form */}
       <div className="space-y-5">
         <Card className="anim-rise" pad="p-6">
-          <h1 className="text-xl font-semibold text-navy">Transaction Input</h1>
+          <h1 className="text-xl font-semibold text-navy">إدخال المعاملة</h1>
           <p className="mt-1 text-sm font-light text-muted">
-            Enter the deal parameters before running the Qist fairness engine. Risk and commitment
-            are pre-filled from the SimuLend result.
+            أدخل معايير الصفقة قبل تشغيل محرك العدالة قسط. يتم تعبئة المخاطر والالتزام مسبقًا من نتيجة SimuLend.
           </p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Financing amount (PKR)</label>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">مبلغ التمويل (SAR)</label>
               <input
                 type="number"
                 min={0}
@@ -91,7 +88,7 @@ export default function TransactionInputPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Bank share %</label>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">حصة البنك %</label>
               <input
                 type="number"
                 min={0}
@@ -103,13 +100,13 @@ export default function TransactionInputPage() {
             </div>
             <div>
               <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-ink">
-                Investor share %
+                حصة المستثمر %
                 <button
                   type="button"
                   onClick={() => setInvestorShare(Math.max(0, 100 - bankShare))}
                   className="text-xs font-semibold text-teal transition-colors hover:text-teal-dark"
                 >
-                  Balance to 100%
+                  موازنة إلى 100%
                 </button>
               </label>
               <input
@@ -124,7 +121,7 @@ export default function TransactionInputPage() {
 
             <div>
               <label className="mb-1.5 flex justify-between text-sm font-semibold text-ink">
-                Client risk <span className="text-teal-dark">{clientRisk.toFixed(2)}</span>
+                مخاطر العميل <span className="text-teal-dark">{clientRisk.toFixed(2)}</span>
               </label>
               <input
                 type="range"
@@ -136,12 +133,12 @@ export default function TransactionInputPage() {
                 className="w-full"
               />
               <p className="mt-1 text-xs font-light text-muted">
-                Derived from awareness score {sim.score} · range 0.1–0.9
+                مشتقة من درجة الوعي {sim.score} · النطاق 0.1-0.9
               </p>
             </div>
             <div>
               <label className="mb-1.5 flex justify-between text-sm font-semibold text-ink">
-                Client commitment <span className="text-teal-dark">{clientCommitment.toFixed(2)}</span>
+                التزام العميل <span className="text-teal-dark">{clientCommitment.toFixed(2)}</span>
               </label>
               <input
                 type="range"
@@ -153,12 +150,12 @@ export default function TransactionInputPage() {
                 className="w-full"
               />
               <p className="mt-1 text-xs font-light text-muted">
-                Derived from commitment indicator {sim.commitment.value} · range 0.3–1.0
+                مشتق من مؤشر الالتزام {sim.commitment.value} · النطاق 0.3-1.0
               </p>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Expected return %</label>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">العائد المتوقع %</label>
               <input
                 type="number"
                 min={0}
@@ -169,7 +166,7 @@ export default function TransactionInputPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink">Realized return %</label>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">العائد الفعلي %</label>
               <input
                 type="number"
                 min={0}
@@ -178,21 +175,20 @@ export default function TransactionInputPage() {
                 onChange={(e) => setRealizedReturn(Number(e.target.value))}
                 className={inputClass}
               />
-              <p className="mt-1 text-xs font-light text-muted">0 = pre-deal → expected return is used</p>
+              <p className="mt-1 text-xs font-light text-muted">0 = قبل الصفقة، ويستخدم العائد المتوقع</p>
             </div>
           </div>
 
-          {/* Traditional split */}
           <div className="mt-6 border-t border-line pt-5">
-            <p className="text-sm font-semibold text-ink">Traditional split defaults</p>
+            <p className="text-sm font-semibold text-ink">افتراضات التقسيم التقليدي</p>
             <p className="text-xs font-light text-muted">
-              The reference allocation Qist compares against (Bank 40 · Client 35 · Investor 25).
+              التوزيع المرجعي الذي يقارنه قسط (البنك 40 · العميل 35 · المستثمر 25).
             </p>
             <div className="mt-3 grid grid-cols-3 gap-3">
               {[
-                { label: 'Bank %', value: tradBank, set: setTradBank },
-                { label: 'Client %', value: tradClient, set: setTradClient },
-                { label: 'Investor %', value: tradInvestor, set: setTradInvestor },
+                { label: `${playerLabel('Bank')} %`, value: tradBank, set: setTradBank },
+                { label: `${playerLabel('Client')} %`, value: tradClient, set: setTradClient },
+                { label: `${playerLabel('Investor')} %`, value: tradInvestor, set: setTradInvestor },
               ].map((f) => (
                 <div key={f.label}>
                   <label className="mb-1.5 block text-xs font-semibold text-muted">{f.label}</label>
@@ -209,11 +205,10 @@ export default function TransactionInputPage() {
             </div>
           </div>
 
-          {/* Validation summary */}
           {errors.length > 0 && (
             <div className="anim-fade mt-5 rounded-control border border-danger/30 bg-danger-soft p-4">
               <p className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-danger">
-                <AlertTriangle size={15} /> Please fix before running Qist
+                <AlertTriangle size={15} /> يرجى الإصلاح قبل تشغيل قسط
               </p>
               <ul className="list-inside list-disc space-y-1 text-xs font-light text-danger">
                 {errors.map((e) => (
@@ -230,53 +225,50 @@ export default function TransactionInputPage() {
               onClick={submit}
               icon={computing ? <Loader2 size={18} className="animate-spin" /> : <Zap size={18} />}
             >
-              {computing ? 'Computing coalitions…' : 'Run Qist Engine'}
+              {computing ? 'جارٍ احتساب الائتلافات...' : 'تشغيل محرك قسط'}
             </Button>
             <p className="text-xs font-light text-muted">
-              Review threshold · {pct(state.reviewThreshold, 0)} (configurable in Settings)
+              حد المراجعة · {pct(state.reviewThreshold, 0)} (قابل للتعديل في الإعدادات)
             </p>
           </div>
         </Card>
 
         <Card className="anim-rise border-teal/25 bg-mint/50" pad="p-5">
           <p className="text-sm font-light leading-relaxed text-teal-dark">
-            <span className="font-semibold">Demo tip:</span> the spec defaults (Bank 40 / Investor
-            60) produce a deviation above the review threshold — useful for showing the flag. Try
-            Bank 60 / Investor 40 to see an in-threshold, approvable allocation.
+            <span className="font-semibold">نصيحة تجريبية:</span> الافتراضات الافتراضية (البنك 40 / المستثمر 60) تنتج انحرافًا أعلى من حد المراجعة، وهذا مفيد لعرض التنبيه. جرّب البنك 60 / المستثمر 40 لرؤية توزيع ضمن الحد وقابل للموافقة.
           </p>
         </Card>
       </div>
 
-      {/* Right: customer summary */}
       <div className="space-y-5">
-        <Card title="Customer summary" subtitle="From the SimuLend assessment" className="anim-slide-right" pad="p-6">
+        <Card title="ملخص العميل" subtitle="من تقييم SimuLend" className="anim-slide-right" pad="p-6">
           <div className="flex items-center gap-5">
-            <ScoreRing value={sim.score} size={100} stroke={9} label="Score" />
+            <ScoreRing value={sim.score} size={100} stroke={9} label="الدرجة" />
             <div className="space-y-2">
               <p className="font-semibold text-ink">{sim.customerName}</p>
               <Badge tone={riskTone(sim.riskLevel)} dot>
-                {sim.riskLevel} risk
+                مخاطر {riskLabel(sim.riskLevel)}
               </Badge>
               <div>
                 <Badge tone={rasedTone(sim.rased.status)} dot>
-                  Rased {sim.rased.status}
+                  راصد {rasedLabel(sim.rased.status)}
                 </Badge>
               </div>
             </div>
           </div>
           <dl className="mt-5 space-y-2.5 border-t border-line pt-4 text-sm">
             <div className="flex justify-between">
-              <dt className="font-light text-muted">Commitment</dt>
+              <dt className="font-light text-muted">الالتزام</dt>
               <dd className="font-semibold text-ink">
-                {sim.commitment.label} · {sim.commitment.value}/100
+                {commitmentLabel(sim.commitment.label)} · {sim.commitment.value}/100
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="font-light text-muted">Derived client risk</dt>
+              <dt className="font-light text-muted">مخاطر العميل المشتقة</dt>
               <dd className="font-semibold text-ink">{clientRisk.toFixed(2)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="font-light text-muted">Derived commitment</dt>
+              <dt className="font-light text-muted">الالتزام المشتق</dt>
               <dd className="font-semibold text-ink">{clientCommitment.toFixed(2)}</dd>
             </div>
           </dl>
@@ -288,8 +280,7 @@ export default function TransactionInputPage() {
               <Scale size={18} />
             </span>
             <p className="text-sm font-light leading-relaxed text-muted">
-              Qist will evaluate all six coalition orders of Bank, Client and Investor, and compare
-              the exact Shapley allocation against the traditional split.
+              سيقيّم قسط جميع أوامر الائتلاف الستة بين البنك والعميل والمستثمر، ويقارن توزيع شابلي الدقيق بالتقسيم التقليدي.
             </p>
           </div>
         </Card>

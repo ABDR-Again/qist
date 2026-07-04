@@ -8,6 +8,7 @@ import type {
   SimulationResult,
 } from '../types'
 import { clamp, round2 } from './format'
+import { commitmentLabel, riskLabel } from './labels'
 
 /* ------------------------------------------------------------------ */
 /* Weights (spec section 9.5)                                          */
@@ -21,21 +22,21 @@ export const SCORE_WEIGHTS: Record<Exclude<ScoreDimension, 'commitment'>, number
 }
 
 export const DIMENSION_LABELS: Record<ScoreDimension, string> = {
-  awareness: 'Financial Awareness',
-  budgeting: 'Budgeting Behavior',
-  repaymentMindset: 'Repayment Mindset',
-  riskAwareness: 'Risk Awareness',
-  consistency: 'Consistency',
-  commitment: 'Commitment',
+  awareness: 'الوعي المالي',
+  budgeting: 'سلوك الميزانية',
+  repaymentMindset: 'الالتزام بالسداد',
+  riskAwareness: 'إدراك المخاطر',
+  consistency: 'الاتساق',
+  commitment: 'الالتزام',
 }
 
 const IMPROVEMENT_TIPS: Record<ScoreDimension, string> = {
-  awareness: 'Spend 15 minutes a week with a short personal-finance explainer or podcast.',
-  budgeting: 'Set a weekly spending cap and review it every Sunday evening.',
-  repaymentMindset: 'Treat installments as the first expense of the month, not the last.',
-  riskAwareness: 'Verify any investment offer with the regulator (SECP) before committing funds.',
-  consistency: 'Automate one fixed transfer on salary day to build a stable pattern.',
-  commitment: 'Use auto-debit for at least one recurring obligation to build a track record.',
+  awareness: 'خصص 15 دقيقة أسبوعيًا لمراجعة شرح مبسط عن إدارة المال الشخصي.',
+  budgeting: 'حدد سقف إنفاق أسبوعي وراجعه كل مساء أحد.',
+  repaymentMindset: 'تعامل مع الأقساط كأول مصروف في الشهر، وليس آخره.',
+  riskAwareness: 'تحقق من أي عرض استثماري لدى الجهة التنظيمية السعودية قبل الالتزام بالأموال.',
+  consistency: 'فعّل تحويلًا ثابتًا يوم الراتب لبناء نمط مالي مستقر.',
+  commitment: 'استخدم الخصم التلقائي لالتزام متكرر واحد على الأقل لبناء سجل منتظم.',
 }
 
 const DIMENSIONS: ScoreDimension[] = [
@@ -107,10 +108,10 @@ export function computeRased(selected: OptionScores[]): SimulationResult['rased'
 
   const note =
     status === 'Clear'
-      ? 'Responses are internally consistent. No contradiction detected across scenarios.'
+      ? 'الإجابات متسقة داخليًا، ولم يتم اكتشاف تناقض بين السيناريوهات.'
       : status === 'Watch'
-        ? 'Minor variance detected across responses. Periodic monitoring is suggested.'
-        : 'Material inconsistency detected across responses. Manual verification is required.'
+        ? 'تم اكتشاف تباين بسيط بين الإجابات، ويوصى بالمراقبة الدورية.'
+        : 'تم اكتشاف عدم اتساق جوهري بين الإجابات، ويلزم التحقق اليدوي.'
 
   return { status, consistency, note }
 }
@@ -138,28 +139,28 @@ export function buildAiSummary(
 ): string {
   const firstName = name.split(' ')[0]
   const quality =
-    score >= 85 ? 'excellent' : score >= 70 ? 'strong' : score >= 55 ? 'developing' : 'limited'
+    score >= 85 ? 'ممتازًا' : score >= 70 ? 'قويًا' : score >= 55 ? 'قيد التطور' : 'محدودًا'
 
   const strengthPhrase =
     strengths.length >= 2
-      ? `${strengths[0].label.toLowerCase()} and ${strengths[1].label.toLowerCase()}`
-      : strengths[0]?.label.toLowerCase() ?? 'core money habits'
+      ? `${strengths[0].label} و${strengths[1].label}`
+      : strengths[0]?.label ?? 'العادات المالية الأساسية'
 
   const rasedLine =
     rased.status === 'Clear'
-      ? 'Rased found the responses internally consistent, supporting a reliable cognitive credit fingerprint.'
+      ? 'وجد راصد أن الإجابات متسقة داخليًا، مما يدعم بصمة ائتمانية سلوكية موثوقة.'
       : rased.status === 'Watch'
-        ? 'Rased noted minor variance across responses; periodic monitoring is suggested.'
-        : 'Rased detected material inconsistencies; manual verification is required before relying on this profile.'
+        ? 'لاحظ راصد تباينًا بسيطًا بين الإجابات؛ لذلك يوصى بالمراقبة الدورية.'
+        : 'اكتشف راصد تناقضات جوهرية؛ لذلك يلزم التحقق اليدوي قبل الاعتماد على هذا الملف.'
 
   const improvementLine =
     improvements.length > 0
-      ? ` Focused improvement in ${improvements[0].label.toLowerCase()} would further strengthen the profile.`
+      ? ` وسيؤدي تحسين ${improvements[0].label} بشكل مركز إلى تقوية الملف أكثر.`
       : ''
 
   return (
-    `${firstName} demonstrates ${quality} financial awareness (${score}/100), with decision patterns that favour ${strengthPhrase}. ` +
-    `Risk level is assessed as ${riskLevel}, and repayment signals indicate ${commitment.label.toLowerCase()} commitment. ` +
+    `يُظهر ${firstName} وعيًا ماليًا ${quality} (${score}/100)، مع أنماط قرار تدعم ${strengthPhrase}. ` +
+    `تم تقييم مستوى المخاطر بأنه ${riskLabel(riskLevel)}، وتشير إشارات السداد إلى التزام ${commitmentLabel(commitment.label)}. ` +
     rasedLine +
     improvementLine
   )

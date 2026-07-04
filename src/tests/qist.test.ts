@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { computeQist, PLAYERS, returnPool } from '../lib/qist'
 import type { QistInput } from '../types'
 
-/** Spec defaults: PKR 1,000,000 · Bank 40 / Investor 60 · risk 0.16 · commitment 0.84 · 14.5% expected. */
+/** Spec defaults: SAR 1,000,000 · Bank 40 / Investor 60 · risk 0.16 · commitment 0.84 · 14.5% expected. */
 const baseInput: QistInput = {
   financingAmount: 1_000_000,
   bankShare: 40,

@@ -10,7 +10,7 @@ describe('getRecommendation', () => {
       maxDeviation: 0.08,
     })
     expect(rec.decision).toBe('Approve')
-    expect(rec.explanation).toContain('strong repayment behaviour and income stability')
+    expect(rec.explanation).toContain('سلوك سداد قويًا واستقرارًا في الدخل')
     expect(rec.checks.every((c) => c.pass)).toBe(true)
   })
 

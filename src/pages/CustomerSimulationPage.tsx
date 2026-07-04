@@ -31,9 +31,7 @@ export default function CustomerSimulationPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.55fr_0.85fr]">
-      {/* Left column */}
       <div className="space-y-5">
-        {/* Customer info + progress */}
         <Card pad="p-5" className="anim-rise">
           <div className="flex flex-wrap items-center gap-4">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white">
@@ -45,12 +43,11 @@ export default function CustomerSimulationPage() {
                 {MOCK_CUSTOMER.id} · {MOCK_CUSTOMER.segment} · {MOCK_CUSTOMER.location}
               </p>
             </div>
-            <Badge tone="info" className="ml-auto px-3 py-1.5">
-              <Clock size={13} /> ~{remainingMinutes} min remaining
+            <Badge tone="info" className="mr-auto px-3 py-1.5">
+              <Clock size={13} /> حوالي {remainingMinutes} دقيقة متبقية
             </Badge>
           </div>
 
-          {/* Stepper */}
           <div className="mt-5 flex items-center gap-1.5">
             {SCENARIOS.map((s, i) => {
               const answered = state.answers[i] !== null
@@ -59,7 +56,7 @@ export default function CustomerSimulationPage() {
                 <button
                   key={s.id}
                   onClick={() => (answered || i <= answeredCount ? setCurrent(i) : undefined)}
-                  aria-label={`Scenario ${i + 1}`}
+                  aria-label={`السيناريو ${i + 1}`}
                   className={`press flex h-8 flex-1 items-center justify-center rounded-full text-xs font-semibold transition-all duration-300 ${
                     isCurrent
                       ? 'bg-teal text-white shadow-card'
@@ -76,15 +73,14 @@ export default function CustomerSimulationPage() {
           <div className="mt-3">
             <ProgressBar value={progress} height="h-1.5" />
             <p className="mt-1.5 text-xs font-light text-muted">
-              {answeredCount} of {SCENARIOS.length} scenarios answered
+              تمت الإجابة عن {answeredCount} من {SCENARIOS.length} سيناريوهات
             </p>
           </div>
         </Card>
 
-        {/* Scenario card — keyed so it re-animates on change */}
         <Card key={scenario.id} pad="p-6" className="anim-rise">
           <Badge tone="teal" className="mb-3">
-            Scenario {current + 1} of {SCENARIOS.length}
+            السيناريو {current + 1} من {SCENARIOS.length}
           </Badge>
           <h2 className="text-xl font-semibold text-ink">{scenario.title}</h2>
           <p className="mt-2 text-[15px] font-light leading-relaxed text-muted">{scenario.situation}</p>
@@ -96,7 +92,7 @@ export default function CustomerSimulationPage() {
                 <button
                   key={option.id}
                   onClick={() => setAnswer(current, i)}
-                  className={`press group flex w-full items-start gap-3.5 rounded-control border p-4 text-left transition-all duration-200 ${
+                  className={`press group flex w-full items-start gap-3.5 rounded-control border p-4 text-right transition-all duration-200 ${
                     active
                       ? 'border-teal bg-mint/70 shadow-card'
                       : 'border-line bg-white hover:-translate-y-0.5 hover:border-teal/40 hover:bg-page'
@@ -119,42 +115,39 @@ export default function CustomerSimulationPage() {
 
           <p className="mt-4 flex items-start gap-2 text-xs font-light leading-relaxed text-muted">
             <Info size={14} className="mt-0.5 shrink-0 text-teal" />
-            There are no right or wrong answers. The system measures likely financial behaviour —
-            choose what you would most realistically do.
+            لا توجد إجابات صحيحة أو خاطئة. يقيس النظام السلوك المالي المحتمل، فاختر ما ستفعله بشكل واقعي.
           </p>
         </Card>
 
-        {/* Navigation */}
         <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="secondary"
-            icon={<ChevronLeft size={16} />}
+            icon={<ChevronRight size={16} />}
             disabled={current === 0}
             onClick={() => setCurrent((c) => Math.max(0, c - 1))}
           >
-            Previous
+            السابق
           </Button>
           <Button
             variant="ghost"
             icon={<Save size={16} />}
-            onClick={() => toast('Progress saved in demo mode.', 'info')}
+            onClick={() => toast('تم حفظ التقدم في الوضع التجريبي.', 'info')}
           >
-            Save Progress
+            حفظ التقدم
           </Button>
           <Button
-            className="ml-auto"
-            iconRight={isLast ? <Sparkles size={16} /> : <ChevronRight size={16} />}
+            className="mr-auto"
+            iconRight={isLast ? <Sparkles size={16} /> : <ChevronLeft size={16} />}
             disabled={selected === null}
             onClick={next}
           >
-            {isLast ? 'Finish & Generate Results' : 'Next'}
+            {isLast ? 'إنهاء وتوليد النتائج' : 'التالي'}
           </Button>
         </div>
       </div>
 
-      {/* Right column */}
       <div className="space-y-5">
-        <Card title="What We're Measuring" className="anim-slide-right" pad="p-6">
+        <Card title="ما الذي نقيسه" className="anim-slide-right" pad="p-6">
           <ul className="space-y-3.5">
             {MEASURED_DIMENSIONS.map((d) => (
               <li key={d.label} className="flex items-start gap-3">
@@ -170,8 +163,7 @@ export default function CustomerSimulationPage() {
 
         <Card className="anim-slide-right border-teal/25 bg-mint/50" pad="p-5">
           <p className="text-sm font-light leading-relaxed text-teal-dark">
-            Your answers build a <span className="font-semibold">cognitive credit fingerprint</span>{' '}
-            — a behavioural baseline that Rased later uses to detect inconsistencies.
+            تبني إجاباتك <span className="font-semibold">بصمة ائتمانية سلوكية</span> يستخدمها راصد لاحقًا لاكتشاف عدم الاتساق.
           </p>
         </Card>
       </div>
